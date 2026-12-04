@@ -4,15 +4,9 @@ knitr::opts_chunk$set(
   collapse = TRUE, comment = "#>",
   eval = requireNamespace("genevintage", quietly = TRUE)
 )
-example_dir <- system.file("extdata", "gene-names", package = "seqout")
-read_example <- function(name, ...) {
-  read.delim(file.path(example_dir, name), check.names = FALSE, ...)
-}
 
 ## ----install, eval=FALSE------------------------------------------------------
-# install.packages("seqout", repos = c(
-#   "https://saketlab.r-universe.dev", "https://cloud.r-project.org"
-# ))
+# install.packages(c("seqout", "genevintage"))
 
 ## ----old-study-download, eval=FALSE-------------------------------------------
 # old <- SeqoutListCounts("GSE52529") |>
@@ -32,14 +26,17 @@ read_example <- function(name, ...) {
 # )
 
 ## ----old-study-ranking--------------------------------------------------------
-id_file <- gzfile(file.path(example_dir, "GSE52529-gene-ids.txt.gz"))
+id_file <- gzfile(SeqoutExample("gene-names/GSE52529-gene-ids.txt.gz"))
 old_ids <- readLines(id_file)
 close(id_file)
 head(genevintage::detect_release(old_ids), 3)
 
 ## ----old-study-offline--------------------------------------------------------
-old_excerpt <- as.matrix(read_example("GSE52529-excerpt.tsv.gz", row.names = 1))
-gencode17 <- read_example("gencode17-excerpt.tsv.gz")
+old_excerpt <- as.matrix(read.delim(
+  SeqoutExample("gene-names/GSE52529-excerpt.tsv.gz"),
+  check.names = FALSE, row.names = 1
+))
+gencode17 <- read.delim(SeqoutExample("gene-names/gencode17-excerpt.tsv.gz"), check.names = FALSE)
 old_named <- SeqoutGeneNames(old_excerpt, mapping = gencode17)
 SeqoutGeneReport(old_named)[, c("input", "name", "status")]
 stopifnot(identical(as.vector(old_excerpt), as.vector(old_named)))
@@ -55,8 +52,11 @@ stopifnot(identical(as.vector(old_excerpt), as.vector(old_named)))
 # stopifnot(identical(unname(damaged$X), unname(repaired$X)))
 
 ## ----excel-study-offline------------------------------------------------------
-excel_excerpt <- as.matrix(read_example("GSE101942-excerpt.tsv.gz", row.names = 1))
-human116 <- read_example("ensembl116-excel.tsv.gz")
+excel_excerpt <- as.matrix(read.delim(
+  SeqoutExample("gene-names/GSE101942-excerpt.tsv.gz"),
+  check.names = FALSE, row.names = 1
+))
+human116 <- read.delim(SeqoutExample("gene-names/ensembl116-excel.tsv.gz"), check.names = FALSE)
 excel_fixed <- SeqoutCorrectNames(excel_excerpt, mapping = human116, quiet = TRUE)
 excel_report <- SeqoutGeneReport(excel_fixed)
 excel_report[
@@ -67,7 +67,7 @@ table(excel_report$status)
 stopifnot(identical(as.vector(excel_excerpt), as.vector(excel_fixed)))
 
 ## ----excel-vintages-----------------------------------------------------------
-human95 <- read_example("ensembl95-excel.tsv.gz")
+human95 <- read.delim(SeqoutExample("gene-names/ensembl95-excel.tsv.gz"), check.names = FALSE)
 excel_old <- SeqoutCorrectNames(excel_excerpt, mapping = human95, quiet = TRUE)
 old_report <- SeqoutGeneReport(excel_old)
 show <- excel_report$input %in% c("1-Mar", "9-Sep")

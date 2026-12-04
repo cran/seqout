@@ -49,9 +49,8 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
-html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span { line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -343,34 +342,30 @@ errors</h1>
 
 
 
-<p><code>SeqoutGeneNames()</code> uses the <strong>genevintage</strong>
-package to change gene IDs to gene names.
-<code>SeqoutCorrectNames()</code> repairs gene symbols that Excel
-changed into dates. The two functions accept the result of
-<code>SeqoutMatrix()</code>. They also accept a numeric matrix that has
-one gene in each row. They do not change the expression values or the
-order of the rows. They keep the feature metadata aligned, and they
-record the original labels and the status of each change.</p>
-<p>Install seqout and genevintage from the r-universe of Saket Lab:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;seqout&quot;</span>, <span class="at">repos =</span> <span class="fu">c</span>(</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="st">&quot;https://saketlab.r-universe.dev&quot;</span>, <span class="st">&quot;https://cloud.r-project.org&quot;</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>))</span></code></pre></div>
-<p>The commands for the full data download GEO files and annotation
-tables when you use them for the first time. The examples that run in
-this vignette use small excerpts that seqout includes. The excerpts have
-no changes from the original files, and they run offline. The source
-URLs and the method of extraction are in
+<p>For this tutorial, we will change old gene IDs to gene names with
+<code>SeqoutGeneNames()</code>. We then repair gene symbols that Excel
+changed into dates with <code>SeqoutCorrectNames()</code>. The two
+functions accept the result of <code>SeqoutMatrix()</code> or a numeric
+matrix that has one gene in each row. They do not change the expression
+values or the order of the rows. They keep the feature metadata aligned,
+and record the original labels and the status of each change.</p>
+<p>We install seqout and genevintage from CRAN:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;seqout&quot;</span>, <span class="st">&quot;genevintage&quot;</span>))</span></code></pre></div>
+<p>The full-data commands download GEO files and annotation tables on
+first use. The examples that run here use small excerpts that seqout
+includes. The excerpts are unchanged from the original files and run
+offline. The source URLs and the method of extraction are in
 <code>extdata/gene-names/README.md</code> in the installed package.</p>
-<div id="old-ensembl-ids-from-a-2014-single-cell-experiment" class="section level2">
-<h2>Old Ensembl IDs from a 2014 single-cell experiment</h2>
-<p><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52529">GSE52529</a>
-is the Monocle study of myoblast differentiation. It became public on 23
+<div id="naming-the-old-ensembl-ids-of-a-2014-study" class="section level2">
+<h2>Naming the old Ensembl IDs of a 2014 study</h2>
+<p>We start with <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52529">GSE52529</a>,
+the Monocle study of myoblast differentiation. It became public on 23
 March 2014. Its single-cell file has 47,192 gene rows and 372 cells. The
 rows have the original Ensembl IDs with versions, for example
 <code>ENSG00000000003.10</code>.</p>
-<p>The values are FPKM, not raw counts. Select
+<p>The values are FPKM, not raw counts. We select
 <code>GSE52529_fpkm_matrix.txt.gz</code>. The <code>truseq</code> file
-is a different file, and it has bulk measurements.</p>
+has bulk measurements.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">SeqoutListCounts</span>(<span class="st">&quot;GSE52529&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="fu">SeqoutMatrix</span>(<span class="at">sample =</span> <span class="st">&quot;GSE52529_fpkm_matrix.txt.gz&quot;</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">dim</span>(old<span class="sc">$</span>X)</span>
@@ -379,18 +374,23 @@ is a different file, and it has bulk measurements.</p>
 <span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># automatic selection; decision recorded below</span></span>
 <span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>automatic <span class="ot">&lt;-</span> old <span class="sc">|&gt;</span> <span class="fu">SeqoutGeneNames</span>()</span>
 <span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>automatic<span class="sc">$</span>gene_annotation[[<span class="dv">1</span>]]<span class="sc">$</span>annotation</span></code></pre></div>
-<p>The automatic selection of a release is an estimate with a rank.
-These conditions can make it incorrect:</p>
+<details>
+<summary>
+<strong>Can the automatic selection of a release be incorrect?</strong>
+</summary>
+<p>The selection is a ranked estimate. These conditions can make it
+incorrect:</p>
 <ul>
 <li>A filtered set of genes can agree with more than one reference.</li>
 <li>Two adjacent releases can have the same set of genes.</li>
 <li>The ID versions do not identify only one annotation.</li>
 </ul>
+</details>
 <p>For this file, the function selects GENCODE 17 on GRCh37. This agrees
 with the <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM1268960">GEO
-record of the sample</a>. It is not necessary to give the release or the
-assembly. All 47,192 IDs in the file agree accurately with that
-reference, and their version suffixes also agree.</p>
+record of the sample</a>. We do not give the release or the assembly.
+All 47,192 IDs in the file agree accurately with that reference, and
+their version suffixes also agree.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">SeqoutGeneReport</span>(automatic))</span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="fu">identical</span>(<span class="fu">unname</span>(old<span class="sc">$</span>X), <span class="fu">unname</span>(automatic<span class="sc">$</span>X)),</span>
@@ -400,7 +400,7 @@ reference, and their version suffixes also agree.</p>
 full vector of the original IDs, which seqout includes as a different
 file from the expression excerpt. If the rank uses only the genes in the
 excerpt, the result can be different.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>id_file <span class="ot">&lt;-</span> <span class="fu">gzfile</span>(<span class="fu">file.path</span>(example_dir, <span class="st">&quot;GSE52529-gene-ids.txt.gz&quot;</span>))</span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>id_file <span class="ot">&lt;-</span> <span class="fu">gzfile</span>(<span class="fu">SeqoutExample</span>(<span class="st">&quot;gene-names/GSE52529-gene-ids.txt.gz&quot;</span>))</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>old_ids <span class="ot">&lt;-</span> <span class="fu">readLines</span>(id_file)</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">close</span>(id_file)</span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">head</span>(genevintage<span class="sc">::</span><span class="fu">detect_release</span>(old_ids), <span class="dv">3</span>)</span>
@@ -408,46 +408,48 @@ excerpt, the result can be different.</p>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 1 homo_sapiens gencode      17       37     TRUE 0.2023   57232</span></span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 2 homo_sapiens gencode      18       37     TRUE 0.2078   57396</span></span>
 <span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 3 homo_sapiens gencode      19       37     TRUE 0.2169   57773</span></span></code></pre></div>
-<p>The example that follows uses the first 12 genes and the first three
-cells of the file. It changes the IDs with the related excerpt of
-GENCODE 17:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>old_excerpt <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">read_example</span>(<span class="st">&quot;GSE52529-excerpt.tsv.gz&quot;</span>, <span class="at">row.names =</span> <span class="dv">1</span>))</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>gencode17 <span class="ot">&lt;-</span> <span class="fu">read_example</span>(<span class="st">&quot;gencode17-excerpt.tsv.gz&quot;</span>)</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>old_named <span class="ot">&lt;-</span> <span class="fu">SeqoutGeneNames</span>(old_excerpt, <span class="at">mapping =</span> gencode17)</span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="fu">SeqoutGeneReport</span>(old_named)[, <span class="fu">c</span>(<span class="st">&quot;input&quot;</span>, <span class="st">&quot;name&quot;</span>, <span class="st">&quot;status&quot;</span>)]</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;                 input     name status</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 1  ENSG00000000003.10   TSPAN6 mapped</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 2   ENSG00000000005.5     TNMD mapped</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 3   ENSG00000000419.8     DPM1 mapped</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 4   ENSG00000000457.8    SCYL3 mapped</span></span>
-<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 5  ENSG00000000460.12 C1orf112 mapped</span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 6   ENSG00000000938.8      FGR mapped</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 7  ENSG00000000971.11      CFH mapped</span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 8   ENSG00000001036.8    FUCA2 mapped</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 9   ENSG00000001084.6     GCLC mapped</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 10 ENSG00000001167.10     NFYA mapped</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; 11 ENSG00000001460.13    STPG1 mapped</span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 12 ENSG00000001461.12   NIPAL3 mapped</span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">as.vector</span>(old_excerpt), <span class="fu">as.vector</span>(old_named)))</span></code></pre></div>
-<p>The function does not use the version suffixes to find a match. But
-the record of changes keeps the suffixes. For example,
+<p>Here we change the IDs of the first 12 genes and the first three
+cells with the related excerpt of GENCODE 17:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>old_excerpt <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">read.delim</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">SeqoutExample</span>(<span class="st">&quot;gene-names/GSE52529-excerpt.tsv.gz&quot;</span>),</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span>, <span class="at">row.names =</span> <span class="dv">1</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>))</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>gencode17 <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="fu">SeqoutExample</span>(<span class="st">&quot;gene-names/gencode17-excerpt.tsv.gz&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>old_named <span class="ot">&lt;-</span> <span class="fu">SeqoutGeneNames</span>(old_excerpt, <span class="at">mapping =</span> gencode17)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">SeqoutGeneReport</span>(old_named)[, <span class="fu">c</span>(<span class="st">&quot;input&quot;</span>, <span class="st">&quot;name&quot;</span>, <span class="st">&quot;status&quot;</span>)]</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;                 input     name status</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 1  ENSG00000000003.10   TSPAN6 mapped</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 2   ENSG00000000005.5     TNMD mapped</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 3   ENSG00000000419.8     DPM1 mapped</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 4   ENSG00000000457.8    SCYL3 mapped</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 5  ENSG00000000460.12 C1orf112 mapped</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 6   ENSG00000000938.8      FGR mapped</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 7  ENSG00000000971.11      CFH mapped</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; 8   ENSG00000001036.8    FUCA2 mapped</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 9   ENSG00000001084.6     GCLC mapped</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; 10 ENSG00000001167.10     NFYA mapped</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; 11 ENSG00000001460.13    STPG1 mapped</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; 12 ENSG00000001461.12   NIPAL3 mapped</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">as.vector</span>(old_excerpt), <span class="fu">as.vector</span>(old_named)))</span></code></pre></div>
+<p>The function does not use the version suffixes to find a match, but
+the record of changes keeps them. For example,
 <code>ENSG00000000003.10</code> becomes <code>TSPAN6</code>.</p>
-<p>If an ID has no name in the selected annotation, the ID does not
-change. If two rows have the same symbol, each row gets a different
-label. The <code>name</code> column of the record keeps the symbol
-without the suffix. The function does not add rows together.</p>
+<p>An ID with no name in the selected annotation does not change. If two
+rows have the same symbol, each row gets a different label. The
+<code>name</code> column of the record keeps the symbol without the
+suffix. The function does not add rows together.</p>
 </div>
-<div id="repair-excel-errors-in-a-real-matrix-from-geo" class="section level2">
-<h2>Repair Excel errors in a real matrix from GEO</h2>
-<p><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE101942">GSE101942</a>
-has gene names that Excel changed. We examined the original file
-<code>GSE101942_IPSC_rawCounts.txt.gz</code>. It has 56,637 rows and six
-samples. Five of the rows are summary rows from the count tool. The row
-labels include <code>1-Mar</code>, <code>9-Sep</code>, and
+<div id="repairing-excel-errors-in-a-real-matrix-from-geo" class="section level2">
+<h2>Repairing Excel errors in a real matrix from GEO</h2>
+<p>We next read <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE101942">GSE101942</a>,
+which has gene names that Excel changed. The original file
+<code>GSE101942_IPSC_rawCounts.txt.gz</code> has 56,637 rows and six
+samples. Five are summary rows from the count tool. The row labels
+include <code>1-Mar</code>, <code>9-Sep</code>, and
 <code>15-Sep</code>.</p>
-<p>Give the name of the raw-count file to <code>SeqoutMatrix()</code>.
-The study also has tables of differential expression results, and these
-tables are not count matrices.</p>
+<p>We give the name of the raw-count file to
+<code>SeqoutMatrix()</code>. The study also has tables of differential
+expression results, which are not count matrices.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>damaged <span class="ot">&lt;-</span> <span class="fu">SeqoutListCounts</span>(<span class="st">&quot;GSE101942&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">SeqoutMatrix</span>(<span class="at">sample =</span> <span class="st">&quot;GSE101942_IPSC_rawCounts.txt.gz&quot;</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
@@ -458,34 +460,37 @@ tables are not count matrices.</p>
 <span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">unname</span>(damaged<span class="sc">$</span>X), <span class="fu">unname</span>(repaired<span class="sc">$</span>X)))</span></code></pre></div>
 <p>With Ensembl 116, the function repairs 25 labels. <code>15-Sep</code>
 stays unresolved, because this annotation has no candidate for it.</p>
-<p>The excerpt in seqout has all the 26 damaged labels. It also has
+<p>The excerpt in seqout has all the 26 damaged labels and
 <code>TP53</code> as a control that does not change. It has the six
 original sample columns and their counts. The annotation excerpt has all
 the candidates in the reference that relate to month names.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>excel_excerpt <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">read_example</span>(<span class="st">&quot;GSE101942-excerpt.tsv.gz&quot;</span>, <span class="at">row.names =</span> <span class="dv">1</span>))</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>human116 <span class="ot">&lt;-</span> <span class="fu">read_example</span>(<span class="st">&quot;ensembl116-excel.tsv.gz&quot;</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>excel_fixed <span class="ot">&lt;-</span> <span class="fu">SeqoutCorrectNames</span>(excel_excerpt, <span class="at">mapping =</span> human116, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>excel_report <span class="ot">&lt;-</span> <span class="fu">SeqoutGeneReport</span>(excel_fixed)</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>excel_report[</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  excel_report<span class="sc">$</span>input <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;1-Mar&quot;</span>, <span class="st">&quot;9-Sep&quot;</span>, <span class="st">&quot;15-Sep&quot;</span>, <span class="st">&quot;TP53&quot;</span>),</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;input&quot;</span>, <span class="st">&quot;name&quot;</span>, <span class="st">&quot;status&quot;</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>]</span>
-<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;     input    name     status</span></span>
-<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 2   1-Mar MARCHF1  corrected</span></span>
-<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; 13 15-Sep  15-Sep unresolved</span></span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 26  9-Sep SEPTIN9  corrected</span></span>
-<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 27   TP53    TP53  unchanged</span></span>
-<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="fu">table</span>(excel_report<span class="sc">$</span>status)</span>
-<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt;  corrected  unchanged unresolved </span></span>
-<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt;         25          1          1</span></span>
-<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">as.vector</span>(excel_excerpt), <span class="fu">as.vector</span>(excel_fixed)))</span></code></pre></div>
-<div id="old-symbols-and-new-symbols" class="section level3">
-<h3>Old symbols and new symbols</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>excel_excerpt <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">read.delim</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">SeqoutExample</span>(<span class="st">&quot;gene-names/GSE101942-excerpt.tsv.gz&quot;</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span>, <span class="at">row.names =</span> <span class="dv">1</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>))</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>human116 <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="fu">SeqoutExample</span>(<span class="st">&quot;gene-names/ensembl116-excel.tsv.gz&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>excel_fixed <span class="ot">&lt;-</span> <span class="fu">SeqoutCorrectNames</span>(excel_excerpt, <span class="at">mapping =</span> human116, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>excel_report <span class="ot">&lt;-</span> <span class="fu">SeqoutGeneReport</span>(excel_fixed)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>excel_report[</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  excel_report<span class="sc">$</span>input <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;1-Mar&quot;</span>, <span class="st">&quot;9-Sep&quot;</span>, <span class="st">&quot;15-Sep&quot;</span>, <span class="st">&quot;TP53&quot;</span>),</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;input&quot;</span>, <span class="st">&quot;name&quot;</span>, <span class="st">&quot;status&quot;</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>]</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;     input    name     status</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 2   1-Mar MARCHF1  corrected</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 13 15-Sep  15-Sep unresolved</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 26  9-Sep SEPTIN9  corrected</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 27   TP53    TP53  unchanged</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="fu">table</span>(excel_report<span class="sc">$</span>status)</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt;  corrected  unchanged unresolved </span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt;         25          1          1</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">as.vector</span>(excel_excerpt), <span class="fu">as.vector</span>(excel_fixed)))</span></code></pre></div>
+<div id="compare-two-ensembl-releases" class="section level3">
+<h3>Compare two Ensembl releases</h3>
 <p>Human Ensembl 95 and Ensembl 116 give different results for the same
-damaged labels. This example compares the two references. It does not
-find the release that GSE101942 used.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>human95 <span class="ot">&lt;-</span> <span class="fu">read_example</span>(<span class="st">&quot;ensembl95-excel.tsv.gz&quot;</span>)</span>
+damaged labels. Here we compare the two references. The comparison does
+not find the release that GSE101942 used.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>human95 <span class="ot">&lt;-</span> <span class="fu">read.delim</span>(<span class="fu">SeqoutExample</span>(<span class="st">&quot;gene-names/ensembl95-excel.tsv.gz&quot;</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>excel_old <span class="ot">&lt;-</span> <span class="fu">SeqoutCorrectNames</span>(excel_excerpt, <span class="at">mapping =</span> human95, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>old_report <span class="ot">&lt;-</span> <span class="fu">SeqoutGeneReport</span>(excel_old)</span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>show <span class="ot">&lt;-</span> excel_report<span class="sc">$</span>input <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;1-Mar&quot;</span>, <span class="st">&quot;9-Sep&quot;</span>)</span>
@@ -497,22 +502,12 @@ find the release that GSE101942 used.</p>
 <span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;   deposited ensembl95 ensembl116</span></span>
 <span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; 1     1-Mar    MARCH1    MARCHF1</span></span>
 <span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; 2     9-Sep     SEPT9    SEPTIN9</span></span></code></pre></div>
-<p>With Ensembl 95, <code>1-Mar</code> becomes <code>MARCH1</code>. With
-Ensembl 116, <code>1-Mar</code> becomes <code>MARCHF1</code>. With the
-same references, <code>9-Sep</code> becomes <code>SEPT9</code> with
-Ensembl 95 and <code>SEPTIN9</code> with Ensembl 116.</p>
-<p>The names do not tell seqout the species or the release. For the
-repair of Excel errors, you must give an annotation table. Or, you must
-give the two arguments <code>species</code> and
-<code>release</code>.</p>
-<p>The function does not change a date that has more than one candidate.
-It gives the status <code>ambiguous</code> to that date. It gives the
-status <code>unresolved</code> to a value that has no candidate.
-genevintage cannot repair some formats, and it cannot repair numbers
-that lost precision. Before your analysis, examine the report. Repair
-only the columns that you know contain gene labels.</p>
-<p>If the damaged symbols are in the feature metadata, give that column
-with the <code>ids</code> argument:</p>
+<p><code>1-Mar</code> becomes <code>MARCH1</code> with Ensembl 95 and
+<code>MARCHF1</code> with Ensembl 116. <code>9-Sep</code> becomes
+<code>SEPT9</code> with Ensembl 95 and <code>SEPTIN9</code> with Ensembl
+116.</p>
+<p>If the damaged symbols are in the feature metadata, you can give that
+column with the <code>ids</code> argument:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>repaired <span class="ot">&lt;-</span> <span class="fu">SeqoutCorrectNames</span>(</span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  rna,</span>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">ids =</span> rna<span class="sc">$</span>var<span class="sc">$</span>symbol, <span class="at">species =</span> <span class="st">&quot;human&quot;</span>, <span class="at">release =</span> <span class="dv">116</span></span>

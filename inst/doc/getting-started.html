@@ -12,7 +12,7 @@
 
 
 
-<title>Getting started with seqout</title>
+<title>Get started with seqout</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -49,9 +49,8 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
-html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span { line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -338,12 +337,14 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<h1 class="title toc-ignore">Getting started with seqout</h1>
+<h1 class="title toc-ignore">Get started with seqout</h1>
 
 
 
-<p><code>seqout</code> is an R client for <a href="https://seqout.org">seqout.org</a>. It finds the metadata of
-studies and samples in these public genomic archives:</p>
+<p>For this tutorial, we will find a study, read its metadata and load
+its counts into a Seurat object. <code>seqout</code> is an R client for
+<a href="https://seqout.org">seqout.org</a>, which searches the study
+and sample metadata of these public archives:</p>
 <ul>
 <li>Gene Expression Omnibus (GEO)</li>
 <li>Sequence Read Archive (SRA)</li>
@@ -352,27 +353,27 @@ studies and samples in these public genomic archives:</p>
 <li>DNA Data Bank of Japan (DDBJ DRA and GEA)</li>
 <li>Genome Sequence Archive (GSA)</li>
 </ul>
-<div id="installation" class="section level2">
-<h2>Installation</h2>
-<p>Install the package with <code>pak</code>:</p>
+<div id="set-up-seqout" class="section level2">
+<h2>Set up seqout</h2>
+<p>We install the package with <code>pak</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;saketlab/seqout/R&quot;</span>)</span></code></pre></div>
-<p>The default backend is the REST API. An API key or a local setup is
-not necessary for the REST API.</p>
+<p>The default backend is the REST API, so we need no API key and no
+local setup.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(seqout)</span></code></pre></div>
 </div>
 <div id="search-the-archives" class="section level2">
 <h2>Search the archives</h2>
-<div id="find-studies" class="section level3">
-<h3>Find studies</h3>
-<p><code>SeqoutSearch()</code> finds studies in all the archives. You
-can give free text, filters, or the two together.</p>
+<div id="finding-studies" class="section level3">
+<h3>Finding studies</h3>
+<p>We start with <code>SeqoutSearch()</code>, which searches all
+archives. It takes a text query, filters, or both.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">SeqoutSearch</span>(<span class="st">&quot;cervical cancer single cell&quot;</span>, <span class="at">db =</span> <span class="st">&quot;geo&quot;</span>, <span class="at">limit =</span> <span class="dv">5</span>)</span></code></pre></div>
 </div>
-<div id="find-samples-cohorts" class="section level3">
-<h3>Find samples (cohorts)</h3>
-<p><code>SampleSearch()</code> finds samples in all the studies. It uses
-the harmonized metadata as filters, for example tissue, disease, and
+<div id="finding-samples" class="section level3">
+<h3>Finding samples</h3>
+<p>We next find samples across studies with <code>SampleSearch()</code>.
+It filters on harmonized metadata, for example tissue, disease and
 age.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>liver <span class="ot">&lt;-</span> <span class="fu">SampleSearch</span>(</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">organism =</span> <span class="st">&quot;Homo sapiens&quot;</span>,</span>
@@ -381,14 +382,14 @@ age.</p>
 <span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">limit =</span> <span class="dv">5</span></span>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>)</span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>liver[, <span class="fu">c</span>(<span class="st">&quot;sample&quot;</span>, <span class="st">&quot;study_accession&quot;</span>, <span class="st">&quot;tissue&quot;</span>, <span class="st">&quot;disease&quot;</span>, <span class="st">&quot;sex&quot;</span>, <span class="st">&quot;age&quot;</span>)]</span></code></pre></div>
-<p>For the query operators and the filters, refer to <a href="https://seqout.org/cli/R/articles/search.html">Search</a>.</p>
+<p>For query operators and filters, see <a href="https://seqout.org/cli/R/articles/search.html">Search</a>.</p>
 </div>
-<div id="use-the-pipe" class="section level3">
-<h3>Use the pipe</h3>
-<p>The first argument of each function is its subject. The subject is an
-accession, a <code>seqout_counts</code> table, or a list of cohort
-filters. If a function has no other subject, the subject is the
-connection. You can connect the calls with the native pipe of R.</p>
+<div id="chaining-calls-with-the-pipe" class="section level3">
+<h3>Chaining calls with the pipe</h3>
+<p>Each function takes its subject as the first argument, so we can
+chain calls with the native pipe. The subject is an accession, a
+<code>seqout_counts</code> table, a list of cohort filters, or the
+connection.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># A PubMed ID or a DOI, told apart by the value, to the datasets that cite it</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="st">&quot;34764296&quot;</span> <span class="sc">|&gt;</span></span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="fu">Paper</span>() <span class="sc">|&gt;</span></span>
@@ -397,75 +398,66 @@ connection. You can connect the calls with the native pipe of R.</p>
 <span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">list</span>(<span class="at">tissue =</span> <span class="st">&quot;liver&quot;</span>, <span class="at">organism =</span> <span class="st">&quot;Homo sapiens&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="fu">SampleSearch</span>(<span class="at">limit =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
 <span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="fu">subset</span>(<span class="at">select =</span> <span class="fu">c</span>(sample, study_accession, disease))</span></code></pre></div>
-<p>In all the other functions, <code>con</code> is the last
+<p>When the connection is not the subject, <code>con</code> is the last
 argument.</p>
 </div>
 </div>
-<div id="get-the-metadata-of-a-study" class="section level2">
-<h2>Get the metadata of a study</h2>
-<p><code>SeqoutGet()</code> gets the metadata for the accession of a
-study, a sample, or a run. It also shows the related records in the
-other archives.</p>
-<p>When you read a field for the first time, <code>seqout</code> gets it
-from the API and keeps a copy.</p>
+<div id="read-the-metadata-of-a-study" class="section level2">
+<h2>Read the metadata of a study</h2>
+<p>We next get one study with <code>SeqoutGet()</code>. It takes a
+study, sample or run accession and adds the related records in other
+archives. Each field loads on first read.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">SeqoutGet</span>(<span class="st">&quot;GSE168652&quot;</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>d</span></code></pre></div>
+<p>We read a field with <code>$</code>:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>d<span class="sc">$</span>meta<span class="sc">$</span>title</span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">samples =</span> <span class="fu">nrow</span>(d<span class="sc">$</span>samples), <span class="at">runs =</span> <span class="fu">nrow</span>(d<span class="sc">$</span>runs), <span class="at">papers =</span> <span class="fu">nrow</span>(d<span class="sc">$</span>pubs))</span></code></pre></div>
 <div id="harmonized-sample-attributes" class="section level3">
 <h3>Harmonized sample attributes</h3>
-<p>The <code>enriched</code> field shows the harmonized labels for each
-sample and each cell:</p>
+<p>The <code>enriched</code> field holds harmonized sample metadata, for
+example tissue, disease and assay:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>d<span class="sc">$</span>enriched[, <span class="fu">c</span>(<span class="st">&quot;sample&quot;</span>, <span class="st">&quot;tissue&quot;</span>, <span class="st">&quot;disease&quot;</span>, <span class="st">&quot;assay&quot;</span>)]</span></code></pre></div>
-<p>For the metadata fields, refer to <a href="https://seqout.org/cli/R/articles/metadata.html">Metadata</a>.</p>
+<p>For metadata fields, see <a href="https://seqout.org/cli/R/articles/metadata.html">Metadata</a>.</p>
 </div>
 </div>
-<div id="read-the-counts-matrices" class="section level2">
-<h2>Read the counts matrices</h2>
-<p><code>seqout</code> finds the processed supplementary files of GEO.
-It downloads these files and reads them into R matrices.</p>
-<div id="show-the-counts-files" class="section level3">
-<h3>Show the counts files</h3>
-<p><code>SeqoutListCounts()</code> shows the matrix units for a GEO
-accession. It does not download the matrix files. A unit is the smallest
-group of files that <code>seqout</code> can read as one matrix. Examples
-are a 10x triplet, or one <code>.h5</code>, <code>.h5ad</code>, or
-<code>.rds</code> file.</p>
+<div id="read-counts-matrices" class="section level2">
+<h2>Read counts matrices</h2>
+<p><code>seqout</code> reads the processed supplementary files of a GEO
+study into R matrices.</p>
+<div id="listing-the-counts-files" class="section level3">
+<h3>Listing the counts files</h3>
+<p>We start by listing the matrix units with
+<code>SeqoutListCounts()</code>. A unit is the smallest group of files
+that <code>seqout</code> reads as one matrix, for example a 10x triplet
+or one <code>.h5</code>, <code>.h5ad</code> or <code>.rds</code> file.
+Nothing is downloaded at this point.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">SeqoutListCounts</span>(<span class="st">&quot;GSE297547&quot;</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>m <span class="ot">&lt;-</span> counts</span>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
 <span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">nrow</span>(m)</span>
 <span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">head</span>(m[, <span class="fu">c</span>(<span class="st">&quot;unit&quot;</span>, <span class="st">&quot;sample&quot;</span>, <span class="st">&quot;format&quot;</span>, <span class="st">&quot;preferred&quot;</span>, <span class="st">&quot;has_metadata&quot;</span>)], <span class="dv">4</span>)</span></code></pre></div>
 </div>
-<div id="read-a-matrix" class="section level3">
-<h3>Read a matrix</h3>
-<p><code>SeqoutMatrix()</code> reads one unit into a list of
-<code>X</code>, <code>obs</code>, and <code>var</code>.</p>
+<div id="reading-one-matrix" class="section level3">
+<h3>Reading one matrix</h3>
+<p>We next read one unit with <code>SeqoutMatrix()</code>. It returns a
+list with <code>X</code>, <code>obs</code> and <code>var</code>.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>rna <span class="ot">&lt;-</span> <span class="fu">SeqoutMatrix</span>(counts, <span class="at">sample =</span> <span class="st">&quot;GSM8994520&quot;</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">dim</span>(rna<span class="sc">$</span>X)</span></code></pre></div>
 </div>
-<div id="make-a-seurat-object" class="section level3">
-<h3>Make a Seurat object</h3>
-<p><code>Seqout2Seurat()</code> accepts one of these inputs:</p>
-<ul>
-<li>A matrix unit</li>
-<li>A GSM accession</li>
-<li>A GSE accession</li>
-<li>A table from <code>SeqoutListCounts()</code></li>
-</ul>
-<p>It sends the other arguments to
+<div id="create-a-seurat-object" class="section level3">
+<h3>Create a Seurat object</h3>
+<p>We then create a Seurat object with <code>Seqout2Seurat()</code>. It
+takes a matrix unit, a GSM accession, a GSE accession or a
+<code>SeqoutListCounts()</code> table, and passes extra arguments to
 <code>CreateSeuratObject()</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>obj <span class="ot">&lt;-</span> <span class="fu">Seqout2Seurat</span>(<span class="st">&quot;GSE297547&quot;</span>, <span class="at">sample =</span> <span class="st">&quot;GSM8994520&quot;</span>, <span class="at">min.cells =</span> <span class="dv">3</span>, <span class="at">min.features =</span> <span class="dv">200</span>)</span></code></pre></div>
-<p>For the selection of units and for Seurat workflows, refer to <a href="https://seqout.org/cli/R/articles/counts.html">Counts</a>.</p>
-</div>
-<div id="change-old-gene-ids-and-repair-excel-errors" class="section level3">
-<h3>Change old gene IDs and repair Excel errors</h3>
-<p><code>SeqoutGeneNames()</code> uses the genevintage package. It
-selects an annotation and changes the gene IDs to gene names.
-<code>SeqoutCorrectNames()</code> repairs the gene symbols that Excel
-changed. It compares the symbols with a reference that you give. The two
-functions do not change the expression values. They keep a record of
-each change, and <code>SeqoutGeneReport()</code> shows this record.</p>
+<p>For unit selection and Seurat workflows, see <a href="https://seqout.org/cli/R/articles/counts.html">Counts</a>.</p>
+<p><strong>What if the gene IDs are old or damaged by
+Excel?</strong></p>
+<p><code>SeqoutGeneNames()</code> uses genevintage to select an
+annotation and convert the IDs. <code>SeqoutCorrectNames()</code>
+repairs the symbols that Excel damaged. Both keep the expression values
+and record each change in <code>gene_annotation</code>.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># GSE52529: original Ensembl IDs, FPKM not raw counts</span></span>
 <span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">SeqoutListCounts</span>(<span class="st">&quot;GSE52529&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="fu">SeqoutMatrix</span>(<span class="at">sample =</span> <span class="st">&quot;GSE52529_fpkm_matrix.txt.gz&quot;</span>)</span>
@@ -478,37 +470,33 @@ each change, and <code>SeqoutGeneReport()</code> shows this record.</p>
 <span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>repaired <span class="ot">&lt;-</span> damaged <span class="sc">|&gt;</span> <span class="fu">SeqoutCorrectNames</span>(<span class="at">species =</span> <span class="st">&quot;human&quot;</span>, <span class="at">release =</span> <span class="dv">116</span>)</span>
 <span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">SeqoutGeneReport</span>(repaired)</span>
 <span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>report[report<span class="sc">$</span>status <span class="sc">!=</span> <span class="st">&quot;unchanged&quot;</span>, ]</span></code></pre></div>
-<p>For GSE52529, genevintage selects GENCODE 17 on GRCh37. A version
-argument is not necessary. For examples that you can run, and to compare
-old symbols with new symbols, refer to <a href="gene-names.html">Gene
-names: old identifiers and Excel errors</a>.</p>
+<p>genevintage selects GENCODE 17 on GRCh37 for GSE52529, so the call
+needs no version argument. See <a href="gene-names.html">Gene names: old
+identifiers and Excel errors</a>.</p>
 </div>
 </div>
-<div id="download-the-data-files" class="section level2">
-<h2>Download the data files</h2>
-<p>Three functions download raw files and processed files:</p>
+<div id="download-files" class="section level2">
+<h2>Download files</h2>
+<p>Three functions download files:</p>
 <ul>
-<li><code>DownloadSupplementary()</code> downloads the processed files
-of a dataset. Examples are counts matrices, annotations, and
-archives.</li>
-<li><code>DownloadRuns()</code> downloads the raw sequence reads in
-FASTQ or SRA format.</li>
-<li><code>DownloadBAMs()</code> downloads the BAM alignment files of the
-submitter.</li>
+<li><code>DownloadSupplementary()</code>: processed files, for example
+counts matrices, annotations and archives.</li>
+<li><code>DownloadRuns()</code>: raw reads in FASTQ or SRA format.</li>
+<li><code>DownloadBAMs()</code>: submitted BAM files.</li>
 </ul>
-<p>Each function puts the files in a directory with the name of the
-accession. It does a check of the checksums. It does not download a file
-again if the file is on the disk.</p>
-<p>Before you download, look at the <code>supplementary</code>
-field:</p>
+<p>Each function writes to <code>dest_dir</code>, verifies the published
+checksums and skips the files already on disk.</p>
+<p>We list the files before we download:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">head</span>(d<span class="sc">$</span>supplementary, <span class="dv">4</span>)</span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">DownloadSupplementary</span>(<span class="st">&quot;GSE168652&quot;</span>, <span class="st">&quot;GSE168652&quot;</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">DownloadRuns</span>(<span class="st">&quot;SRR12012336&quot;</span>, <span class="st">&quot;SRR12012336&quot;</span>)</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">DownloadBAMs</span>(<span class="st">&quot;ERP117016&quot;</span>, <span class="st">&quot;ERP117016&quot;</span>)</span></code></pre></div>
-<p>For the download modes and the checksums, refer to <a href="https://seqout.org/cli/R/articles/downloads.html">Downloads</a>.</p>
+<p>We then download:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">DownloadSupplementary</span>(<span class="st">&quot;GSE168652&quot;</span>, <span class="at">dest_dir =</span> <span class="st">&quot;GSE168652&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">DownloadRuns</span>(<span class="st">&quot;SRR12012336&quot;</span>, <span class="at">dest_dir =</span> <span class="st">&quot;SRR12012336&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">DownloadBAMs</span>(<span class="st">&quot;ERP117016&quot;</span>, <span class="at">dest_dir =</span> <span class="st">&quot;ERP117016&quot;</span>)</span></code></pre></div>
+<p>For download modes and checksums, see <a href="https://seqout.org/cli/R/articles/downloads.html">Downloads</a>.</p>
 </div>
-<div id="select-a-backend" class="section level2">
-<h2>Select a backend</h2>
+<div id="choosing-a-backend" class="section level2">
+<h2>Choosing a backend</h2>
+<p><code>seqout</code> has two backends:</p>
 <table>
 <colgroup>
 <col width="33%" />
@@ -518,48 +506,44 @@ field:</p>
 <thead>
 <tr class="header">
 <th>Backend</th>
-<th>Method</th>
-<th>Use</th>
+<th>How it works</th>
+<th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>&quot;api&quot;</code> (default)</td>
-<td>Sends queries to the REST API of <code>seqout.org</code> over
-HTTP.</td>
-<td>Usual workflows.</td>
+<td>Queries the <code>seqout.org</code> REST API over HTTP.</td>
+<td>Most work.</td>
 </tr>
 <tr class="even">
 <td><code>&quot;parquet&quot;</code></td>
-<td>Sends queries to the published Parquet dump with DuckDB.</td>
-<td>Offline workflows, large batch queries, and SQL analysis.</td>
+<td>Queries the published Parquet dump with DuckDB.</td>
+<td>Offline work, large batch queries and SQL.</td>
 </tr>
 </tbody>
 </table>
-<p>To use the Parquet backend, you must give <code>&quot;parquet&quot;</code> to
-<code>SeqoutConnect()</code>. A query to the REST API does not scan the
-full dump.</p>
+<p>We select the Parquet backend by name, which prevents an accidental
+scan of the dump.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">SeqoutConnect</span>(<span class="st">&quot;parquet&quot;</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a></span>
 <span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">Query</span>(<span class="st">&quot;SELECT count(*) AS n FROM geo_series&quot;</span>, <span class="at">con =</span> con)</span></code></pre></div>
-<p>Give the connection to <code>con</code>. Or, to make it the default
-for the session, use <code>SeqoutDefault(con)</code>.</p>
-<p>To close the Parquet connection, use <code>SeqoutClose()</code>:</p>
+<p>You can pass the connection through <code>con</code>, or make it the
+session default with <code>SeqoutDefault(con)</code>. We close it when
+we finish:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">SeqoutClose</span>(con)</span></code></pre></div>
-<p>For downloads of the Parquet dump, refer to <a href="https://seqout.org/cli/R/articles/downloads.html">Downloads</a>.</p>
 </div>
 <div id="next-steps" class="section level2">
 <h2>Next steps</h2>
 <ul>
 <li><a href="https://seqout.org/cli/R/articles/search.html">Search</a>:
-query operators, filters, and sample cohorts.</li>
+query operators, filters and sample cohorts.</li>
 <li><a href="https://seqout.org/cli/R/articles/metadata.html">Metadata</a>:
-dataset structures, publication records, and metrics from the
-reads.</li>
+study fields, publications and read-derived metrics.</li>
 <li><a href="https://seqout.org/cli/R/articles/counts.html">Counts</a>:
 GEO supplementary files and Seurat objects.</li>
 <li><a href="https://seqout.org/cli/R/articles/downloads.html">Downloads</a>:
-raw reads, alignments, and database dumps.</li>
+raw reads, alignments and database dumps.</li>
 </ul>
 </div>
 

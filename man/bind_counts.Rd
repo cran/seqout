@@ -10,7 +10,8 @@ bind_counts(
   labels = NULL,
   max_cells = NULL,
   strict = FALSE,
-  join = c("inner", "outer")
+  join = c("inner", "outer"),
+  seed = NULL
 )
 
 BindCounts(
@@ -18,7 +19,8 @@ BindCounts(
   labels = NULL,
   max_cells = NULL,
   strict = FALSE,
-  join = c("inner", "outer")
+  join = c("inner", "outer"),
+  seed = NULL
 )
 }
 \arguments{
@@ -27,13 +29,16 @@ BindCounts(
 \item{labels}{Column-name prefix per matrix. Defaults to the list names.}
 
 \item{max_cells}{Cap on columns kept per matrix, sampled at random. \code{NULL}
-keeps all; set a seed for reproducibility.}
+keeps all. Set a seed for reproducibility.}
 
 \item{strict}{Stop rather than warn when the feature sets differ. Ignored
 for \code{join = "outer"}, which drops nothing.}
 
 \item{join}{\code{"inner"} for the shared features, \code{"outer"} for the union with
 absent features zero-filled.}
+
+\item{seed}{Integer seed for \code{max_cells} subsampling without changing the
+caller's RNG state. \code{NULL} uses the current RNG state.}
 }
 \value{
 A matrix, dgCMatrix if the inputs were sparse.
@@ -47,7 +52,7 @@ share a feature space, so the difference can be large.
 \code{join = "outer"} keeps the union and fills absent features with zero.
 A zero there means "not in this matrix", not "measured as zero".
 
-Dense and sparse inputs may be mixed. Dense outer joins exceeding 5e7
+Dense and sparse inputs can be mixed. Dense outer joins over 5e7
 elements use sparse storage to bound memory when features barely overlap.
 }
 \examples{

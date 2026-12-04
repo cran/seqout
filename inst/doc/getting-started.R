@@ -1,8 +1,8 @@
 ## ----include = FALSE----------------------------------------------------------
 seqout::SeqoutDefault(NULL)
-# live API calls run only off CRAN, when online
-online <- (identical(Sys.getenv("NOT_CRAN"), "true") ||
-  identical(Sys.getenv("IN_PKGDOWN"), "true")) && seqout::SeqoutOnline()
+live <- identical(Sys.getenv("NOT_CRAN"), "true") ||
+  identical(Sys.getenv("IN_PKGDOWN"), "true")
+online <- live && seqout::SeqoutOnline()
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = online)
 
 ## ----install, eval = FALSE----------------------------------------------------
@@ -77,9 +77,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = online)
 # head(d$supplementary, 4)
 
 ## ----downloads, eval = FALSE--------------------------------------------------
-# DownloadSupplementary("GSE168652", "GSE168652")
-# DownloadRuns("SRR12012336", "SRR12012336")
-# DownloadBAMs("ERP117016", "ERP117016")
+# DownloadSupplementary("GSE168652", dest_dir = "GSE168652")
+# DownloadRuns("SRR12012336", dest_dir = "SRR12012336")
+# DownloadBAMs("ERP117016", dest_dir = "ERP117016")
 
 ## ----parquet------------------------------------------------------------------
 # con <- SeqoutConnect("parquet", quiet = TRUE)

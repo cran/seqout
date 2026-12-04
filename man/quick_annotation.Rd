@@ -10,8 +10,8 @@ quick_annotation(x, clusters, markers, normalize = "auto")
 QuickAnnotation(x, clusters, markers, normalize = "auto")
 }
 \arguments{
-\item{x}{A features by cells matrix, as \code{SeqoutMatrix(...)$X} and
-\code{\link[=bind_counts]{bind_counts()}} return.}
+\item{x}{A features by cells matrix, or a \code{seqout_matrix} from
+\code{\link[=seqout_matrix]{seqout_matrix()}} or \code{\link[=pool_counts]{pool_counts()}} (its \verb{$X} is used).}
 
 \item{clusters}{Cluster assignment per cell, one entry per column of \code{x}.}
 
@@ -29,7 +29,7 @@ Scores markers per cell, averages by cluster, and labels by the top set.
 Marker sets with no genes in \code{x} are dropped with a warning.
 }
 \details{
-Scores are unscaled; housekeeping-heavy sets can win.
+Scores are unscaled. Housekeeping-heavy sets can win.
 }
 \examples{
 \dontrun{
